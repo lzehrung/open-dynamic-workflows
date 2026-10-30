@@ -76,13 +76,18 @@ builds.
 
 | Built-in | Today | Stricter option | Status |
 | --- | --- | --- | --- |
-| `codex` | `--sandbox workspace-write` | Already sandboxed. `--sandbox read-only` for review-only roles. | Flags from `codex exec --help` |
-| `claude` | `--permission-mode acceptEdits`, web tools allowed | No change: it cannot run commands. | Flags from `claude --help` |
-| `omp` | `--approval-mode yolo` | `--approval-mode write` | `omp --help` lists `always-ask`, `write`, `yolo`. Behavior with `--print` not tested. |
+| `codex` | `--sandbox workspace-write` | Already sandboxed. `--sandbox read-only` for review-only roles. | On Windows the sandbox needs `codex-windows-sandbox-setup.exe`. It was missing on the test machine, so Codex refused every command and edit (fails closed). |
+| `claude` | `--permission-mode acceptEdits`, web tools allowed | No change for edit-only use. To run commands: Claude's sandbox with `failIfUnavailable` and `allowUnsandboxedCommands: false` (macOS, Linux, WSL2). | Edit-only verified on Windows: no shell, no writes outside the workspace. Sandbox per the Claude Code docs, not tested with ODW. |
+| `omp` | `--approval-mode yolo` | `--approval-mode write` blocks the shell, but is not confinement. | Verified: in `--print` mode it refuses the shell, but its file tool wrote outside the workspace. omp has no sandbox. |
 | `cursor` | `--force --trust` | Add `--sandbox enabled`, or use `--auto-review` instead of `--force` | Flags from `agent --help`. Not tested. |
 | `gemini`, `qwen` | `--approval-mode auto_edit` | Add `--sandbox` | CLI not installed here. To verify. |
-| `kilo`, `opencode` | `--auto` | To research | CLI not installed here. |
+| `opencode` | `--auto` | `"permission": { "bash": "deny", "external_directory": "deny" }` in `opencode.json` | From opencode's docs. CLI not installed here. |
+| `kilo` | `--auto` | To research | CLI not installed here. |
 | `kimi` | none | To research | CLI not installed here. |
+
+`docs/plans/sandbox-check.js` measures this per machine: it asks each adapter
+to write outside and inside its workspace and to run a command, then checks the
+disk.
 
 Question for the maintainer: should the built-in defaults favor "works out of
 the box" or "least privilege that still edits files"?
